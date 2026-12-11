@@ -1,0 +1,2585 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROKAF | 대한민국 공군 종합 정보 포털</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #071120;
+      --bg-surface: #0c1a2e;
+      --bg-elevated: #12243f;
+      --bg-card: #0f1e35;
+      --border-subtle: rgba(148, 184, 230, 0.14);
+      --border-strong: rgba(148, 184, 230, 0.28);
+      --text-primary: #f1f5f9;
+      --text-secondary: #9fb3c8;
+      --text-muted: #6c829d;
+      --rokaf-blue: #2563eb;
+      --rokaf-sky: #38bdf8;
+      --rokaf-gold: #eab308;
+      --rokaf-gold-soft: rgba(234, 179, 8, 0.14);
+      --success: #10b981;
+      --danger: #f43f5e;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 10px 28px rgba(2, 8, 20, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(56, 189, 248, 0.09), transparent 36%),
+        var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Admin Toolbar */
+    .admin-bar {
+      display: none;
+      background: linear-gradient(90deg, rgba(180, 83, 9, 0.24), rgba(37, 99, 235, 0.22));
+      border-bottom: 1px solid rgba(234, 179, 8, 0.45);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 68px;
+      z-index: 90;
+    }
+
+    .admin-bar.active {
+      display: block;
+    }
+
+    .admin-bar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 20px;
+      max-width: 1240px;
+      margin: 0 auto;
+      font-size: 0.86rem;
+    }
+
+    .admin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #fde047;
+      font-weight: 700;
+    }
+
+    .admin-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #facc15;
+      box-shadow: 0 0 8px #facc15;
+    }
+
+    .admin-bar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Header / Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 68px;
+      background: rgba(7, 17, 32, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-wrap {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .roundel {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.45);
+    }
+
+    .roundel-inner {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #dc2626 0 50%, #1d4ed8 50% 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .roundel-inner::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.02rem;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--rokaf-sky);
+      letter-spacing: 0.08em;
+      font-weight: 600;
+    }
+
+    nav.desktop-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    nav.desktop-nav a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      transition: all 0.18s ease;
+    }
+
+    nav.desktop-nav a:hover {
+      color: var(--text-primary);
+      background: rgba(148, 184, 230, 0.09);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      border-color: var(--border-strong);
+      background: #182e50;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border-color: rgba(96, 165, 250, 0.5);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+    }
+
+    .btn-gold {
+      background: var(--rokaf-gold-soft);
+      border-color: rgba(234, 179, 8, 0.42);
+      color: #fde047;
+    }
+
+    .btn-gold:hover {
+      background: rgba(234, 179, 8, 0.24);
+    }
+
+    .btn-admin-on {
+      background: rgba(234, 179, 8, 0.22);
+      border-color: #facc15;
+      color: #fef08a;
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+    }
+
+    .btn-danger:hover {
+      background: rgba(244, 63, 94, 0.25);
+    }
+
+    .btn-success {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
+    .mobile-toggle {
+      display: none;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .mobile-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 20px 18px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .mobile-drawer.open {
+      display: flex;
+    }
+
+    .mobile-drawer a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+    }
+
+    .mobile-drawer a:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    /* Editable highlight in Admin Mode */
+    body.admin-mode [data-editable="true"] {
+      outline: 1px dashed rgba(250, 204, 21, 0.65);
+      outline-offset: 3px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    body.admin-mode [data-editable="true"]:hover {
+      background: rgba(250, 204, 21, 0.1);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 46px 0 32px;
+    }
+
+    .hero-panel {
+      background: linear-gradient(145deg, rgba(15, 30, 53, 0.96), rgba(10, 22, 42, 0.96));
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      box-shadow: var(--shadow-card);
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: var(--rokaf-sky);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+      font-weight: 800;
+      line-height: 1.24;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 span {
+      color: var(--rokaf-gold);
+    }
+
+    .hero p {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      max-width: 600px;
+      margin-bottom: 22px;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .status-box {
+      background: rgba(7, 17, 32, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .status-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .status-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .status-note {
+      font-size: 0.76rem;
+      color: var(--rokaf-sky);
+      margin-top: 2px;
+    }
+
+    /* Sections */
+    section.portal-section {
+      padding: 36px 0;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .section-kicker {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--rokaf-gold);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .section-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .section-desc {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Summary Cards */
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .info-card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .info-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    /* Organization Tree */
+    .org-layout {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .org-tree-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+      overflow-x: auto;
+    }
+
+    .tree-root {
+      min-width: 460px;
+    }
+
+    .tree-branch {
+      position: relative;
+      padding-left: 22px;
+      margin-top: 8px;
+      border-left: 1.5px solid rgba(148, 184, 230, 0.24);
+    }
+
+    .tree-branch::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 18px;
+      width: 14px;
+      height: 1.5px;
+      background: rgba(148, 184, 230, 0.24);
+    }
+
+    .node-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(18, 36, 63, 0.72);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .node-card:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(24, 48, 84, 0.92);
+    }
+
+    .node-card.selected {
+      border-color: var(--rokaf-gold);
+      background: rgba(234, 179, 8, 0.11);
+    }
+
+    .node-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .node-tier {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(37, 99, 235, 0.22);
+      color: #93c5fd;
+      flex-shrink: 0;
+    }
+
+    .node-tier.gov {
+      background: rgba(234, 179, 8, 0.18);
+      color: #fde047;
+    }
+
+    .node-tier.mnd {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+    }
+
+    .node-tier.hq {
+      background: rgba(99, 102, 241, 0.22);
+      color: #c7d2fe;
+    }
+
+    .node-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .node-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pos-btn {
+      padding: 4px 9px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid rgba(234, 179, 8, 0.36);
+      background: rgba(234, 179, 8, 0.12);
+      color: #fde047;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pos-btn:hover {
+      background: rgba(234, 179, 8, 0.26);
+    }
+
+    /* Unit Detail Inspector */
+    .org-detail-panel {
+      position: sticky;
+      top: 86px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .detail-path {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .detail-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .detail-box {
+      background: rgba(7, 17, 32, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 13px;
+      margin-bottom: 14px;
+      font-size: 0.89rem;
+      color: var(--text-secondary);
+    }
+
+    .detail-pos-preview {
+      margin-bottom: 16px;
+    }
+
+    .detail-pos-preview h4 {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .pos-mini-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pos-mini-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: rgba(18, 36, 63, 0.75);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.84rem;
+    }
+
+    .detail-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Rosters */
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .roster-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .roster-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .roster-panel-head h3 {
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .member-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .member-card {
+      background: rgba(18, 36, 63, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .member-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 5px;
+    }
+
+    .member-nick {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: #fff;
+    }
+
+    .tag {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .tag-gold {
+      background: rgba(234, 179, 8, 0.16);
+      color: #fde047;
+      border-color: rgba(234, 179, 8, 0.32);
+    }
+
+    .member-duty {
+      font-size: 0.84rem;
+      color: var(--text-primary);
+      margin-top: 5px;
+    }
+
+    /* Inquiry Board */
+    .board-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .board-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: rgba(18, 36, 63, 0.65);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: rgba(37, 99, 235, 0.25);
+      border-color: rgba(96, 165, 250, 0.55);
+      color: #fff;
+    }
+
+    .search-input {
+      background: rgba(7, 17, 32, 0.78);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      min-width: 220px;
+      font-family: inherit;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--rokaf-sky);
+    }
+
+    .post-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .post-card {
+      background: rgba(18, 36, 63, 0.68);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .post-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .post-title {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .post-date {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .post-body {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      white-space: pre-line;
+      margin-bottom: 14px;
+    }
+
+    .post-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 184, 230, 0.1);
+    }
+
+    .react-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .react-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(7, 17, 32, 0.65);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .react-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .react-btn.active-like {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(37, 99, 235, 0.22);
+      color: #7dd3fc;
+    }
+
+    .react-btn.active-dislike {
+      border-color: rgba(244, 63, 94, 0.55);
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+    }
+
+    .comments-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(148, 184, 230, 0.18);
+      display: none;
+    }
+
+    .comments-box.open {
+      display: block;
+    }
+
+    .comment-item {
+      background: rgba(7, 17, 32, 0.58);
+      border: 1px solid rgba(148, 184, 230, 0.12);
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+
+    .comment-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .comment-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .comment-form input {
+      flex: 1;
+      background: rgba(7, 17, 32, 0.8);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.84rem;
+    }
+
+    .comment-form input:focus {
+      outline: none;
+      border-color: var(--rokaf-sky);
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 48px;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(7, 15, 29, 0.9);
+      padding: 26px 0;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 15, 0.76);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(15, 30, 53, 0.85);
+    }
+
+    .modal-head h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 1.25rem;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .modal-close:hover {
+      color: #fff;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      background: rgba(7, 17, 32, 0.82);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--rokaf-sky);
+    }
+
+    textarea.form-control {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(10, 21, 38, 0.7);
+    }
+
+    .pos-row-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(18, 36, 63, 0.85);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    .pos-add-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .pin-box {
+      background: rgba(7, 17, 32, 0.78);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .pin-box-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pin-code-display {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #fde047;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 960px) {
+      .hero-panel,
+      .org-layout,
+      .roster-grid,
+      .cards-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .org-detail-panel {
+        position: static;
+      }
+
+      nav.desktop-nav {
+        display: none;
+      }
+
+      .mobile-toggle {
+        display: inline-flex;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .pos-add-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-panel {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-wrap">
+      <a href="#top" class="brand">
+        <div class="roundel" aria-hidden="true">
+          <div class="roundel-inner"></div>
+        </div>
+        <div>
+          <div class="brand-title" data-editable="true" data-edit-key="siteTitle">대한민국 공군 포털</div>
+          <div class="brand-sub mono">ROKAF COMMAND PORTAL</div>
+        </div>
+      </a>
+
+      <nav class="desktop-nav">
+        <a href="#overview">포털 개요</a>
+        <a href="#org-section">조직도</a>
+        <a href="#roster-section">관리자·사관학교 수뇌진</a>
+        <a href="#inquiry-section">문의 게시판</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="btn btn-primary btn-sm" id="openInquiryBtn">문의하기</button>
+        <button class="btn btn-sm" id="toggleAdminBtn">관리자 모드 OFF</button>
+        <button class="mobile-toggle" id="mobileMenuBtn" aria-label="메뉴 열기">☰</button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="#overview">포털 개요</a>
+      <a href="#org-section">조직도</a>
+      <a href="#roster-section">관리자·사관학교 수뇌진</a>
+      <a href="#inquiry-section">문의 게시판</a>
+    </div>
+  </header>
+
+  <div class="admin-bar" id="adminBar">
+    <div class="admin-bar-inner">
+      <div class="admin-badge">
+        <span class="admin-dot"></span>
+        <span>관리자 편집 모드 활성 — 다음 PIN 갱신까지 <strong class="mono" id="barPinCountdown">60:00</strong></span>
+      </div>
+      <div class="admin-bar-actions">
+        <button class="btn btn-sm" id="openWebhookSettingsBtn">웹훅·PIN 설정</button>
+        <button class="btn btn-gold btn-sm" id="barAddAdminBtn">+ 관리자 추가</button>
+        <button class="btn btn-gold btn-sm" id="barAddAcademyBtn">+ 사관학교 수뇌진 추가</button>
+        <button class="btn btn-danger btn-sm" id="resetAllDataBtn">기본 데이터 초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-panel">
+          <div>
+            <div class="hero-tag mono">REPUBLIC OF KOREA AIR FORCE</div>
+            <h1 data-editable="true" data-edit-key="heroTitle">
+              영공 수호의 중심, <span>대한민국 공군</span> 종합 정보 포털
+            </h1>
+            <p data-editable="true" data-edit-key="heroDesc">
+              지휘 계통과 예하 부대 편제, 관리자 및 공군사관학교 수뇌진 명단을 확인하고, 문의 게시판에서 의견을 나누는 통합 운영 포털입니다.
+            </p>
+            <div class="hero-cta">
+              <button class="btn btn-primary" id="heroInquiryBtn">문의 작성하기</button>
+              <a href="#org-section" class="btn">부대 조직도 보기</a>
+            </div>
+          </div>
+
+          <div class="status-grid">
+            <div class="status-box">
+              <div class="status-label">편제 부대 단위</div>
+              <div class="status-val mono" id="statUnitCount">18</div>
+              <div class="status-note">정부 · 국방부 · 공군본부</div>
+            </div>
+            <div class="status-box">
+              <div class="status-label">등록 관리자</div>
+              <div class="status-val mono" id="statAdminCount">0</div>
+              <div class="status-note">운영진 명단 연동</div>
+            </div>
+            <div class="status-box">
+              <div class="status-label">사관학교 수뇌진</div>
+              <div class="status-val mono" id="statAcademyCount">0</div>
+              <div class="status-note">공군사관학교 지휘부</div>
+            </div>
+            <div class="status-box">
+              <div class="status-label">접수된 문의</div>
+              <div class="status-val mono" id="statPostCount">0</div>
+              <div class="status-note">좋아요 · 싫어요 · 댓글</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Overview -->
+    <section class="portal-section" id="overview">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">COMMAND OVERVIEW</div>
+            <h2 class="section-title">포털 주요 안내</h2>
+          </div>
+        </div>
+        <div class="cards-3">
+          <div class="info-card">
+            <h3 data-editable="true" data-edit-key="card1Title">체계적인 지휘·부대 편제</h3>
+            <p data-editable="true" data-edit-key="card1Body">
+              정부 및 국방부 산하 체계부터 공군본부 직할 기관과 작전·교육·군수사령부 예하 부대까지 한눈에 탐색하고 각 부대 보직 현황을 조회할 수 있습니다.
+            </p>
+          </div>
+          <div class="info-card">
+            <h3 data-editable="true" data-edit-key="card2Title">지휘부 및 수뇌진 투명 공개</h3>
+            <p data-editable="true" data-edit-key="card2Body">
+              운영 관리자 명단과 공군사관학교 수뇌진 명단을 체계적으로 관리하며, 관리자 모드에서 실시간으로 추가·수정·정리가 가능합니다.
+            </p>
+          </div>
+          <div class="info-card">
+            <h3 data-editable="true" data-edit-key="card3Title">열린 문의 및 의견 소통</h3>
+            <p data-editable="true" data-edit-key="card3Body">
+              제목과 문의내용만으로 간편하게 문의를 등록하고, 게시글별 좋아요·싫어요 반응과 댓글을 통해 신속하게 소통할 수 있습니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Organization Chart -->
+    <section class="portal-section" id="org-section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">ORGANIZATION HIERARCHY</div>
+            <h2 class="section-title">조직도 및 부대별 보직</h2>
+            <p class="section-desc">부대를 선택하면 상세 임무가 표시되며, 각 부대의 <strong>보직</strong> 버튼을 누르면 직책 : 담당자 현황을 볼 수 있습니다.</p>
+          </div>
+        </div>
+
+        <div class="org-layout">
+          <div class="org-tree-panel">
+            <div class="tree-root" id="orgTreeContainer"></div>
+          </div>
+
+          <aside class="org-detail-panel" id="orgDetailPanel"></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rosters: Admin & Air Force Academy -->
+    <section class="portal-section" id="roster-section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">COMMAND &amp; STAFF ROSTER</div>
+            <h2 class="section-title">관리자명단 · 공군사관학교 수뇌진 명단</h2>
+            <p class="section-desc">우측 상단 버튼으로 관리자 또는 공군사관학교 수뇌진 인원을 실시간 추가할 수 있습니다.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" id="addAdminRosterBtn">+ 관리자명단 추가</button>
+            <button class="btn btn-gold btn-sm" id="addAcademyRosterBtn">+ 공군사관학교 수뇌진 명단 추가</button>
+          </div>
+        </div>
+
+        <div class="roster-grid">
+          <div class="roster-panel">
+            <div class="roster-panel-head">
+              <h3>관리자명단</h3>
+              <button class="btn btn-sm" id="inlineAddAdminBtn">+ 추가</button>
+            </div>
+            <div class="member-list" id="adminRosterList"></div>
+          </div>
+
+          <div class="roster-panel">
+            <div class="roster-panel-head">
+              <h3>공군사관학교 수뇌진 명단</h3>
+              <button class="btn btn-gold btn-sm" id="inlineAddAcademyBtn">+ 추가</button>
+            </div>
+            <div class="member-list" id="academyRosterList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Inquiry Board -->
+    <section class="portal-section" id="inquiry-section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">INQUIRY &amp; DISCUSSION</div>
+            <h2 class="section-title">문의 게시판</h2>
+            <p class="section-desc">제목과 문의내용을 작성해 문의를 남기고, 좋아요·싫어요와 댓글로 의견을 나눠보세요.</p>
+          </div>
+          <button class="btn btn-primary" id="boardInquiryBtn">+ 문의하기</button>
+        </div>
+
+        <div class="board-panel">
+          <div class="board-toolbar">
+            <div class="filter-tabs">
+              <button class="tab-btn active" data-sort="latest">최신순</button>
+              <button class="tab-btn" data-sort="likes">좋아요순</button>
+              <button class="tab-btn" data-sort="comments">댓글순</button>
+            </div>
+            <input type="text" class="search-input" id="inquirySearch" placeholder="제목 또는 내용 검색..." />
+          </div>
+
+          <div class="post-list" id="inquiryList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>대한민국 공군 종합 정보 포털 · 1시간 주기 랜덤 PIN &amp; 웹훅 보고 지원</div>
+      <div class="mono">ROKAF PORTAL · CHROME READY</div>
+    </div>
+  </footer>
+
+  <!-- 1. Inquiry Modal (Title + Content only) -->
+  <div class="modal-backdrop" id="inquiryModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>문의하기</h3>
+        <button class="modal-close" data-close="inquiryModal">✕</button>
+      </div>
+      <form id="inquiryForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="inqTitle">제목</label>
+            <input type="text" id="inqTitle" class="form-control" placeholder="문의 제목을 입력하세요" required />
+          </div>
+          <div class="form-group">
+            <label for="inqContent">문의내용</label>
+            <textarea id="inqContent" class="form-control" placeholder="문의하실 내용을 자세히 적어주세요" required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close="inquiryModal">취소</button>
+          <button type="submit" class="btn btn-primary">등록하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Unit Positions Modal -->
+  <div class="modal-backdrop" id="positionsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="posModalTitle">부대 보직 현황</h3>
+        <button class="modal-close" data-close="positionsModal">✕</button>
+      </div>
+      <div class="modal-body" id="posModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn" data-close="positionsModal">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Add Roster Member Modal (Admin / Academy) -->
+  <div class="modal-backdrop" id="rosterModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="rosterModalTitle">명단 추가</h3>
+        <button class="modal-close" data-close="rosterModal">✕</button>
+      </div>
+      <form id="rosterForm">
+        <div class="modal-body">
+          <input type="hidden" id="rosterCategory" value="admin" />
+          <div class="form-group">
+            <label for="rosterName">이름 / 닉네임</label>
+            <input type="text" id="rosterName" class="form-control" placeholder="예: 홍길동 또는 닉네임" required />
+          </div>
+          <div class="form-group">
+            <label for="rosterRole">직책 / 직위</label>
+            <input type="text" id="rosterRole" class="form-control" placeholder="예: 총괄 관리자 / 공군사관학교장" required />
+          </div>
+          <div class="form-group">
+            <label for="rosterRank">계급 / 구분</label>
+            <input type="text" id="rosterRank" class="form-control" placeholder="예: 중장 / 대령 / 운영진" />
+          </div>
+          <div class="form-group">
+            <label for="rosterDuty">담당 업무</label>
+            <input type="text" id="rosterDuty" class="form-control" placeholder="담당 임무나 역할을 입력하세요" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close="rosterModal">취소</button>
+          <button type="submit" class="btn btn-primary">명단에 추가</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Admin PIN Modal -->
+  <div class="modal-backdrop" id="adminPinModal">
+    <div class="modal" style="max-width: 430px;">
+      <div class="modal-head">
+        <h3>관리자 인증</h3>
+        <button class="modal-close" data-close="adminPinModal">✕</button>
+      </div>
+      <form id="adminPinForm">
+        <div class="modal-body">
+          <div class="pin-box">
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:4px;">1시간 주기 랜덤 PIN 자동 갱신 중</div>
+            <div class="pin-box-row">
+              <span class="mono" style="font-size:0.82rem; color:var(--rokaf-sky);">남은 시간: <strong id="modalPinCountdown">60:00</strong></span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="adminPinInput">현재 유효 PIN 코드 (6자리)</label>
+            <input type="password" id="adminPinInput" class="form-control mono" placeholder="웹훅 채널에 보고된 PIN 입력" maxlength="6" required />
+            <div class="form-hint">웹훅 URL이 연결되면 1시간마다 새 랜덤 PIN과 만료 시각이 지정 채널로 자동 보고됩니다.</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close="adminPinModal">취소</button>
+          <button type="submit" class="btn btn-gold">모드 켜기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. Webhook & PIN Report Settings Modal -->
+  <div class="modal-backdrop" id="webhookModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>웹훅 보고 및 PIN 설정</h3>
+        <button class="modal-close" data-close="webhookModal">✕</button>
+      </div>
+      <form id="webhookForm">
+        <div class="modal-body">
+          <div class="pin-box">
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:4px;">현재 활성 PIN (다음 갱신까지 <span class="mono" id="webhookPinCountdown">60:00</span>)</div>
+            <div class="pin-box-row">
+              <div class="pin-code-display mono" id="currentPinPreview">------</div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" id="rotatePinNowBtn">즉시 새 PIN 생성</button>
+                <button type="button" class="btn btn-gold btn-sm" id="sendPinWebhookNowBtn">채널에 지금 보고</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-hint" style="margin-top:0; margin-bottom:10px;">
+            웹훅 전송 채널은 코드에 고정되어 있으며 일반 사용자 화면에는 노출되지 않습니다.
+          </div>
+
+          <div id="webhookStatusMsg" style="font-size:0.82rem; color:var(--rokaf-sky); min-height:20px;"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" data-close="webhookModal">닫기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'rokaf_portal_v2';
+    const ONE_HOUR_MS = 60 * 60 * 1000;
+
+    function generateRandomPin() {
+      const array = new Uint32Array(1);
+      window.crypto.getRandomValues(array);
+      const num = array[0] % 1000000;
+      return String(num).padStart(6, '0');
+    }
+
+    const DEFAULT_STATE = {
+      isAdmin: false,
+      pinSecurity: {
+        pin: generateRandomPin(),
+        updatedAt: Date.now(),
+        expiresAt: Date.now() + ONE_HOUR_MS,
+        webhookUrl: 'https://discord.com/api/webhooks/1580853448662974496/A9m89Lj_CByCpPzVEk4glhIMeQXRccdn1ozz32dAhSwAOnA2d5kj4iovjtW3NzsFI6xV',
+        autoReport: true,
+        lastReportStatus: ''
+      },
+      texts: {
+        siteTitle: '대한민국 공군 포털',
+        heroTitle: '영공 수호의 중심, <span>대한민국 공군</span> 종합 정보 포털',
+        heroDesc: '지휘 계통과 예하 부대 편제, 관리자 및 공군사관학교 수뇌진 명단을 확인하고, 문의 게시판에서 의견을 나누는 통합 운영 포털입니다.',
+        card1Title: '체계적인 지휘·부대 편제',
+        card1Body: '정부 및 국방부 산하 체계부터 공군본부 직할 기관과 작전·교육·군수사령부 예하 부대까지 한눈에 탐색하고 각 부대 보직 현황을 조회할 수 있습니다.',
+        card2Title: '지휘부 및 수뇌진 투명 공개',
+        card2Body: '운영 관리자 명단과 공군사관학교 수뇌진 명단을 체계적으로 관리하며, 관리자 모드에서 실시간으로 추가·수정·정리가 가능합니다.',
+        card3Title: '열린 문의 및 의견 소통',
+        card3Body: '제목과 문의내용만으로 간편하게 문의를 등록하고, 게시글별 좋아요·싫어요 반응과 댓글을 통해 신속하게 소통할 수 있습니다.'
+      },
+      units: {
+        gov: {
+          id: 'gov',
+          name: '정부',
+          tier: '정부',
+          tierClass: 'gov',
+          path: '정부',
+          desc: '국가 안보 및 국방 정책을 총괄하는 최상위 행정 체계입니다.',
+          positions: [
+            { role: '대통령(국군통수권자)', holder: '000' },
+            { role: '국무총리', holder: '000' }
+          ],
+          children: ['mnd', 'afhq']
+        },
+        mnd: {
+          id: 'mnd',
+          name: '국방부',
+          tier: '국방부',
+          tierClass: 'mnd',
+          path: '정부 > 국방부',
+          desc: '군사 정책 수립과 국방 전반을 관장하는 중앙행정기관입니다.',
+          positions: [
+            { role: '국방부장관', holder: '000' },
+            { role: '국방부차관', holder: '000' }
+          ],
+          children: ['mnd_inv', 'mnd_pol']
+        },
+        mnd_inv: {
+          id: 'mnd_inv',
+          name: '국방부조사본부',
+          tier: '국방부',
+          tierClass: 'mnd',
+          path: '정부 > 국방부 > 국방부조사본부',
+          desc: '국방 관련 수사 및 기강·범죄 조사를 담당하는 기관입니다.',
+          positions: [
+            { role: '조사본부장', holder: '000' },
+            { role: '수사단장', holder: '000' }
+          ],
+          children: []
+        },
+        mnd_pol: {
+          id: 'mnd_pol',
+          name: '국방부 정책실',
+          tier: '국방부',
+          tierClass: 'mnd',
+          path: '정부 > 국방부 > 국방부 정책실',
+          desc: '국방 정책 기획·조정 및 대외 협력을 담당하는 부서입니다.',
+          positions: [
+            { role: '국방정책실장', holder: '000' },
+            { role: '정책기획관', holder: '000' }
+          ],
+          children: []
+        },
+        afhq: {
+          id: 'afhq',
+          name: '공군본부',
+          tier: '공군본부',
+          tierClass: 'hq',
+          path: '정부 > 공군본부',
+          desc: '대한민국 공군의 전력 건설, 작전 지휘 및 군정을 총괄하는 최고 사령부입니다.',
+          positions: [
+            { role: '공군참모총장', holder: '000' },
+            { role: '공군참모차장', holder: '000' }
+          ],
+          children: ['mofa', 'mp_wing', 'afa', 'ac', 'etc', 'lc']
+        },
+        mofa: {
+          id: 'mofa',
+          name: '외무부',
+          tier: '직할',
+          tierClass: 'hq',
+          path: '정부 > 공군본부 > 외무부',
+          desc: '대외 협력, 의전 및 연합·국제 교류 업무를 담당합니다.',
+          positions: [
+            { role: '외무부장', holder: '000' }
+          ],
+          children: []
+        },
+        mp_wing: {
+          id: 'mp_wing',
+          name: '군사경찰단',
+          tier: '직할',
+          tierClass: 'hq',
+          path: '정부 > 공군본부 > 군사경찰단',
+          desc: '부대 경계, 치안 유지, 군기 확립 및 헌병 임무를 수행합니다.',
+          positions: [
+            { role: '군사경찰단장', holder: '000' }
+          ],
+          children: []
+        },
+        afa: {
+          id: 'afa',
+          name: '공군사관학교',
+          tier: '직할',
+          tierClass: 'hq',
+          path: '정부 > 공군본부 > 공군사관학교',
+          desc: '미래 공군 정예 장교와 항공 리더를 양성하는 사관교육기관입니다.',
+          positions: [
+            { role: '공군사관학교장', holder: '000' },
+            { role: '생도대장', holder: '000' },
+            { role: '교수부장', holder: '000' }
+          ],
+          children: []
+        },
+        ac: {
+          id: 'ac',
+          name: '공군작전사령부',
+          tier: '사령부',
+          tierClass: 'hq',
+          path: '정부 > 공군본부 > 공군작전사령부',
+          desc: '전구 항공작전 및 영공 방위 임무를 지휘·통제하는 작전사령부입니다.',
+          positions: [
+            { role: '작전사령관', holder: '000' },
+            { role: '부사령관', holder: '000' }
+          ],
+          children: ['wing_5', 'wing_35', 'group_6']
+        },
+        wing_5: {
+          id: 'wing_5',
+          name: '제5공중기동비행단',
+          tier: '비행단',
+          tierClass: '',
+          path: '정부 > 공군본부 > 공군작전사령부 > 제5공중기동비행단',
+          desc: '공중 수송, 공수 작전 및 신속 기동 지원을 담당합니다.',
+          positions: [
+            { role: '제5공중기동비행단장', holder: '000' }
+          ],
+          children: []
+        },
+        wing_35: {
+          id: 'wing_35',
+          name: '제35정찰기동비행단',
+          tier: '비행단',
+          tierClass: '',
+          path: '정부 > 공군본부 > 공군작전사령부 > 제35정찰기동비행단',
+          desc: '항공 정찰, 감시 및 기동 작전 지원을 수행합니다.',
+          positions: [
+            { role: '제35정찰기동비행단장', holder: '000' }
+          ],
+          children: []
+        },
+        group_6: {
+          id: 'group_6',
+          name: '제6구조탐색비행전대',
+          tier: '비행전대',
+          tierClass: '',
+          path: '정부 > 공군본부 > 공군작전사령부 > 제6구조탐색비행전대',
+          desc: '조난 인원 탐색·구조 및 특수 항공 구난 임무를 전담합니다.',
+          positions: [
+            { role: '제6구조탐색비행전대장', holder: '000' }
+          ],
+          children: []
+        },
+        etc: {
+          id: 'etc',
+          name: '공군교육사령부',
+          tier: '사령부',
+          tierClass: 'hq',
+          path: '정부 > 공군본부 > 공군교육사령부',
+          desc: '신병 기초군사훈련 및 특기·전문 인재 교육을 총괄합니다.',
+          positions: [
+            { role: '교육사령관', holder: '000' }
+          ],
+          children: ['bmt', 'hr_center']
+        },
+        bmt: {
+          id: 'bmt',
+          name: '공군기본군사훈련단',
+          tier: '훈련단',
+          tierClass: '',
+          path: '정부 > 공군본부 > 공군교육사령부 > 공군기본군사훈련단',
+          desc: '입소 인원의 기본군사훈련과 공군인화 과정을 담당합니다.',
+          positions: [
+            { role: '기본군사훈련단장', holder: '000' }
+          ],
+          children: []
+        },
+        hr_center: {
+          id: 'hr_center',
+          name: '인재양성센터',
+          tier: '센터',
+          tierClass: '',
+          path: '정부 > 공군본부 > 공군교육사령부 > 인재양성센터',
+          desc: '직무 역량 강화, 리더십 및 전문 인재 양성을 담당합니다.',
+          positions: [
+            { role: '인재양성센터장', holder: '000' }
+          ],
+          children: []
+        },
+        lc: {
+          id: 'lc',
+          name: '공군군수사령부',
+          tier: '사령부',
+          tierClass: 'hq',
+          path: '정부 > 공군본부 > 공군군수사령부',
+          desc: '항공기 정비, 군수 보급 및 항공자원 관리를 총괄합니다.',
+          positions: [
+            { role: '군수사령관', holder: '000' }
+          ],
+          children: ['supply_depot', 'aero_mgmt']
+        },
+        supply_depot: {
+          id: 'supply_depot',
+          name: '공군종합보급창',
+          tier: '보급창',
+          tierClass: '',
+          path: '정부 > 공군본부 > 공군군수사령부 > 공군종합보급창',
+          desc: '군수품 저장, 배분 및 보급 지원을 담당합니다.',
+          positions: [
+            { role: '종합보급창장', holder: '000' }
+          ],
+          children: []
+        },
+        aero_mgmt: {
+          id: 'aero_mgmt',
+          name: '항공자원관리단',
+          tier: '관리단',
+          tierClass: '',
+          path: '정부 > 공군본부 > 공군군수사령부 > 항공자원관리단',
+          desc: '항공 자재 및 정비·운영 자원의 체계적 관리를 수행합니다.',
+          positions: [
+            { role: '항공자원관리단장', holder: '000' }
+          ],
+          children: []
+        }
+      },
+      selectedUnitId: 'afhq',
+      rosters: {
+        admin: [
+          {
+            id: 'adm-1',
+            name: '총괄운영관',
+            role: '포털 총괄 관리자',
+            rank: '운영진',
+            duty: '웹사이트 전체 운영, 편제 및 문의 관리'
+          }
+        ],
+        academy: [
+          {
+            id: 'aca-1',
+            name: '사관학교장',
+            role: '공군사관학교장',
+            rank: '중장',
+            duty: '사관학교 교육·훈육 및 지휘 총괄'
+          }
+        ]
+      },
+      inquiries: [
+        {
+          id: 'post-1',
+          title: '포털 오픈 안내 및 문의 이용 방법',
+          content: '대한민국 공군 종합 정보 포털이 열렸습니다. 조직도와 관리자·사관학교 수뇌진 명단을 확인하시고 궁금한 점을 자유롭게 남겨주세요.',
+          createdAt: '2026-12-11',
+          likes: 3,
+          dislikes: 0,
+          userVote: null,
+          comments: [
+            {
+              id: 'c-1',
+              author: '관리자',
+              text: '조직도 각 부대의 보직 버튼도 함께 확인해 보세요.',
+              createdAt: '방금 전'
+            }
+          ]
+        }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        const base = structuredClone(DEFAULT_STATE);
+        const mergedPin = { ...base.pinSecurity, ...(parsed.pinSecurity || {}) };
+        if (!mergedPin.pin || !mergedPin.expiresAt) {
+          mergedPin.pin = generateRandomPin();
+          mergedPin.updatedAt = Date.now();
+          mergedPin.expiresAt = Date.now() + ONE_HOUR_MS;
+        }
+        return {
+          ...base,
+          ...parsed,
+          pinSecurity: mergedPin,
+          texts: { ...base.texts, ...(parsed.texts || {}) },
+          units: { ...base.units, ...(parsed.units || {}) },
+          rosters: {
+            admin: Array.isArray(parsed.rosters?.admin) ? parsed.rosters.admin : base.rosters.admin,
+            academy: Array.isArray(parsed.rosters?.academy) ? parsed.rosters.academy : base.rosters.academy
+          },
+          inquiries: Array.isArray(parsed.inquiries) ? parsed.inquiries : base.inquiries
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+    let currentSort = 'latest';
+    let searchQuery = '';
+    const openCommentPosts = new Set();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatKoreanDateTime(ts) {
+      return new Date(ts).toLocaleString('ko-KR', { hour12: false });
+    }
+
+    async function sendPinWebhookReport(reason = '정기 갱신') {
+      const url = getLockedWebhookUrl();
+      const statusEl = document.getElementById('webhookStatusMsg');
+      if (!url) {
+        const msg = '웹훅 URL이 설정되지 않아 로컬 PIN만 갱신되었습니다.';
+        state.pinSecurity.lastReportStatus = msg;
+        saveState();
+        if (statusEl) statusEl.textContent = msg;
+        return false;
+      }
+
+      const pin = state.pinSecurity.pin;
+      const expiresAtStr = formatKoreanDateTime(state.pinSecurity.expiresAt);
+      const textMessage =
+        `[ROKAF 관리자 PIN 보고 - ${reason}]
+` +
+        `• 현재 PIN: \`${pin}\`
+` +
+        `• 유효 기간: 1시간 (${expiresAtStr} 만료)`;
+
+      const isDiscord = url.includes('discord.com/api/webhooks') || url.includes('discordapp.com/api/webhooks');
+      const payloadObj = isDiscord
+        ? { content: String(textMessage).slice(0, 1900) }
+        : {
+            system: 'ROKAF_PORTAL',
+            reason,
+            pin,
+            updatedAt: state.pinSecurity.updatedAt,
+            expiresAt: state.pinSecurity.expiresAt,
+            message: textMessage
+          };
+
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payloadObj)
+        });
+        if (res.ok) {
+          const msg = `웹훅 전송 완료 (${new Date().toLocaleTimeString('ko-KR')})`;
+          state.pinSecurity.lastReportStatus = msg;
+          saveState();
+          if (statusEl) statusEl.textContent = msg;
+          return true;
+        }
+        const errText = await res.text().catch(() => '');
+        const msg = `웹훅 응답 오류 (${res.status}): ${errText || '요청 거부됨'}`;
+        state.pinSecurity.lastReportStatus = msg;
+        saveState();
+        if (statusEl) statusEl.textContent = msg;
+        return false;
+      } catch (corsErr) {
+        // 브라우저 file:// 또는 CORS 차단 환경 폴백: form/text 전송 및 sendBeacon 시도
+        try {
+          let beaconSent = false;
+          if (navigator.sendBeacon) {
+            const blob = new Blob([JSON.stringify(payloadObj)], { type: 'application/json' });
+            beaconSent = navigator.sendBeacon(url, blob);
+          }
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+            body: JSON.stringify(payloadObj)
+          });
+          const msg = `웹훅 발송 요청됨 (${new Date().toLocaleTimeString('ko-KR')}, beacon=${beaconSent}) - Discord 채널 확인 필요`;
+          state.pinSecurity.lastReportStatus = msg;
+          saveState();
+          if (statusEl) statusEl.textContent = msg;
+          return true;
+        } catch (err) {
+          const msg = `웹훅 전송 실패: ${err.message}`;
+          state.pinSecurity.lastReportStatus = msg;
+          saveState();
+          if (statusEl) statusEl.textContent = msg;
+          return false;
+        }
+      }
+    }
+
+    async function rotatePin(reason = '1시간 주기 자동 갱신', forceReport = false) {
+      const now = Date.now();
+      state.pinSecurity.pin = generateRandomPin();
+      state.pinSecurity.updatedAt = now;
+      state.pinSecurity.expiresAt = now + ONE_HOUR_MS;
+      saveState();
+      syncPinModalPreview();
+      if (forceReport || state.pinSecurity.autoReport) {
+        await sendPinWebhookReport(reason);
+      }
+    }
+
+    function checkPinExpiration() {
+      const now = Date.now();
+      const remainingMs = Math.max(0, (state.pinSecurity.expiresAt || (now + ONE_HOUR_MS)) - now);
+      const totalSec = Math.floor(remainingMs / 1000);
+      const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const secs = String(totalSec % 60).padStart(2, '0');
+      const label = `${mins}:${secs}`;
+
+      ['barPinCountdown', 'modalPinCountdown', 'webhookPinCountdown'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = label;
+      });
+
+      if (now >= (state.pinSecurity.expiresAt || 0)) {
+        rotatePin('1시간 주기 자동 갱신', false);
+      }
+    }
+
+    const LOCKED_WEBHOOK_URL = 'https://discord.com/api/webhooks/1580853448662974496/A9m89Lj_CByCpPzVEk4glhIMeQXRccdn1ozz32dAhSwAOnA2d5kj4iovjtW3NzsFI6xV';
+
+    function getLockedWebhookUrl() {
+      return LOCKED_WEBHOOK_URL;
+    }
+
+    function syncPinModalPreview() {
+      const previewEl = document.getElementById('currentPinPreview');
+      if (previewEl) previewEl.textContent = state.pinSecurity.pin;
+      const statusEl = document.getElementById('webhookStatusMsg');
+      if (statusEl && state.pinSecurity.lastReportStatus) {
+        statusEl.textContent = state.pinSecurity.lastReportStatus;
+      }
+    }
+
+    function updateStats() {
+      document.getElementById('statUnitCount').textContent = Object.keys(state.units).length;
+      document.getElementById('statAdminCount').textContent = state.rosters.admin.length;
+      document.getElementById('statAcademyCount').textContent = state.rosters.academy.length;
+      document.getElementById('statPostCount').textContent = state.inquiries.length;
+    }
+
+    function applyEditableTexts() {
+      document.querySelectorAll('[data-editable="true"]').forEach(el => {
+        const key = el.getAttribute('data-edit-key');
+        if (key && state.texts[key] !== undefined) {
+          el.innerHTML = state.texts[key];
+        }
+      });
+    }
+
+    function applyAdminModeUI() {
+      document.body.classList.toggle('admin-mode', state.isAdmin);
+      document.getElementById('adminBar').classList.toggle('active', state.isAdmin);
+      const btn = document.getElementById('toggleAdminBtn');
+      if (state.isAdmin) {
+        btn.textContent = '관리자 모드 ON';
+        btn.classList.add('btn-admin-on');
+      } else {
+        btn.textContent = '관리자 모드 OFF';
+        btn.classList.remove('btn-admin-on');
+      }
+    }
+
+    // Organization Tree Render
+    function renderNodeBranch(unitId) {
+      const unit = state.units[unitId];
+      if (!unit) return '';
+      const isSelected = state.selectedUnitId === unit.id;
+      const childrenHtml = (unit.children || [])
+        .map(cid => `<div class="tree-branch">${renderNodeBranch(cid)}</div>`)
+        .join('');
+
+      return `
+        <div>
+          <div class="node-card ${isSelected ? 'selected' : ''}" data-unit-id="${unit.id}">
+            <div class="node-left">
+              <span class="node-tier ${unit.tierClass || ''}">${escapeHtml(unit.tier)}</span>
+              <span class="node-name">${escapeHtml(unit.name)}</span>
+            </div>
+            <div class="node-actions">
+              <button type="button" class="pos-btn" data-pos-unit="${unit.id}">보직</button>
+            </div>
+          </div>
+          ${childrenHtml}
+        </div>
+      `;
+    }
+
+    function renderOrgTree() {
+      const container = document.getElementById('orgTreeContainer');
+      container.innerHTML = renderNodeBranch('gov');
+      renderOrgDetail();
+    }
+
+    function renderOrgDetail() {
+      const panel = document.getElementById('orgDetailPanel');
+      const unit = state.units[state.selectedUnitId] || state.units.afhq;
+      const posHtml = (unit.positions || []).length
+        ? unit.positions.map(p => `
+            <div class="pos-mini-item">
+              <span><strong>${escapeHtml(p.role)}</strong></span>
+              <span class="mono" style="color:var(--rokaf-sky);">${escapeHtml(p.holder)}</span>
+            </div>
+          `).join('')
+        : `<div class="empty-state" style="padding:12px;">등록된 보직이 없습니다.</div>`;
+
+      panel.innerHTML = `
+        <div class="detail-path">${escapeHtml(unit.path)}</div>
+        <h3 class="detail-title">${escapeHtml(unit.name)}</h3>
+        <div class="detail-box" id="unitDescText" style="${state.isAdmin ? 'outline:1px dashed rgba(250,204,21,0.65); cursor:pointer;' : ''}">
+          ${escapeHtml(unit.desc)}
+          ${state.isAdmin ? `<div style="font-size:0.75rem; color:#fde047; margin-top:6px;">클릭하여 부대 설명 수정</div>` : ''}
+        </div>
+        <div class="detail-pos-preview">
+          <h4>주요 보직 현황</h4>
+          <div class="pos-mini-list">${posHtml}</div>
+        </div>
+        <div class="detail-btns">
+          <button type="button" class="btn btn-gold btn-sm" data-pos-unit="${unit.id}">보직 전체 보기 / 관리</button>
+          ${unit.id === 'afa' ? `<button type="button" class="btn btn-primary btn-sm" id="detailAddAcademyBtn">+ 사관학교 수뇌진 추가</button>` : ''}
+        </div>
+      `;
+
+      const descEl = document.getElementById('unitDescText');
+      if (state.isAdmin && descEl) {
+        descEl.addEventListener('click', () => {
+          const nextDesc = prompt(`${unit.name} 설명을 입력하세요:`, unit.desc);
+          if (nextDesc !== null && nextDesc.trim() !== '') {
+            state.units[unit.id].desc = nextDesc.trim();
+            saveState();
+            renderOrgDetail();
+          }
+        });
+      }
+
+      const addAcaBtn = document.getElementById('detailAddAcademyBtn');
+      if (addAcaBtn) {
+        addAcaBtn.addEventListener('click', () => openRosterModal('academy'));
+      }
+    }
+
+    // Positions Modal
+    function openPositionsModal(unitId) {
+      const unit = state.units[unitId];
+      if (!unit) return;
+      document.getElementById('posModalTitle').textContent = `${unit.name} · 보직 현황`;
+      const body = document.getElementById('posModalBody');
+
+      const listHtml = (unit.positions || []).length
+        ? unit.positions.map((p, idx) => `
+            <div class="pos-row-item">
+              <div>
+                <strong>${escapeHtml(p.role)}</strong> : <span style="color:var(--rokaf-sky); font-weight:700;">${escapeHtml(p.holder)}</span>
+              </div>
+              ${state.isAdmin ? `
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn btn-sm" onclick="editPosition('${unit.id}', ${idx})">수정</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="deletePosition('${unit.id}', ${idx})">삭제</button>
+                </div>
+              ` : ''}
+            </div>
+          `).join('')
+        : `<div class="empty-state">등록된 보직 정보가 없습니다.</div>`;
+
+      const adminFormHtml = state.isAdmin ? `
+        <form class="pos-add-grid" onsubmit="addPosition(event, '${unit.id}')">
+          <input type="text" id="newPosRole" class="form-control" placeholder="예: 조사본부장" required />
+          <input type="text" id="newPosHolder" class="form-control" placeholder="예: 000" required />
+          <button type="submit" class="btn btn-gold btn-sm">보직 추가</button>
+        </form>
+      ` : `<p style="font-size:0.78rem; color:var(--text-muted); margin-top:10px;">보직 추가·수정·삭제는 관리자 모드에서 가능합니다.</p>`;
+
+      body.innerHTML = `
+        <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:12px;">${escapeHtml(unit.path)}</div>
+        <div>${listHtml}</div>
+        ${adminFormHtml}
+      `;
+
+      document.getElementById('positionsModal').classList.add('open');
+    }
+
+    window.addPosition = function(e, unitId) {
+      e.preventDefault();
+      if (!state.isAdmin) return;
+      const role = document.getElementById('newPosRole').value.trim();
+      const holder = document.getElementById('newPosHolder').value.trim();
+      if (!role || !holder) return;
+      state.units[unitId].positions.push({ role, holder });
+      saveState();
+      renderOrgDetail();
+      openPositionsModal(unitId);
+    };
+
+    window.editPosition = function(unitId, idx) {
+      if (!state.isAdmin) return;
+      const current = state.units[unitId].positions[idx];
+      const nextRole = prompt('직책명을 입력하세요:', current.role);
+      if (nextRole === null || !nextRole.trim()) return;
+      const nextHolder = prompt('담당자 이름을 입력하세요:', current.holder);
+      if (nextHolder === null || !nextHolder.trim()) return;
+      state.units[unitId].positions[idx] = { role: nextRole.trim(), holder: nextHolder.trim() };
+      saveState();
+      renderOrgDetail();
+      openPositionsModal(unitId);
+    };
+
+    window.deletePosition = function(unitId, idx) {
+      if (!state.isAdmin) return;
+      state.units[unitId].positions.splice(idx, 1);
+      saveState();
+      renderOrgDetail();
+      openPositionsModal(unitId);
+    };
+
+    // Rosters Render
+    function renderRosters() {
+      renderSingleRoster('admin', 'adminRosterList', '등록된 관리자가 없습니다.');
+      renderSingleRoster('academy', 'academyRosterList', '등록된 공군사관학교 수뇌진이 없습니다.');
+    }
+
+    function renderSingleRoster(category, targetId, emptyText) {
+      const container = document.getElementById(targetId);
+      const list = state.rosters[category] || [];
+      if (!list.length) {
+        container.innerHTML = `<div class="empty-state">${emptyText}</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(m => `
+        <div class="member-card">
+          <div>
+            <div class="member-top">
+              <span class="member-nick">${escapeHtml(m.name)}</span>
+              <span class="tag ${category === 'academy' ? 'tag-gold' : ''}">${escapeHtml(m.role)}</span>
+              ${m.rank ? `<span class="tag">${escapeHtml(m.rank)}</span>` : ''}
+            </div>
+            ${m.duty ? `<div class="member-duty">${escapeHtml(m.duty)}</div>` : ''}
+          </div>
+          ${state.isAdmin ? `
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteRosterMember('${category}', '${m.id}')">삭제</button>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    window.deleteRosterMember = function(category, id) {
+      if (!state.isAdmin) return;
+      state.rosters[category] = state.rosters[category].filter(item => item.id !== id);
+      saveState();
+      renderRosters();
+    };
+
+    function openRosterModal(category) {
+      document.getElementById('rosterCategory').value = category;
+      document.getElementById('rosterModalTitle').textContent =
+        category === 'academy' ? '공군사관학교 수뇌진 명단 추가' : '관리자명단 추가';
+      document.getElementById('rosterRole').placeholder =
+        category === 'academy' ? '예: 공군사관학교장, 생도대장, 교수부장' : '예: 총괄 관리자, 운영진';
+      document.getElementById('rosterForm').reset();
+      document.getElementById('rosterCategory').value = category;
+      document.getElementById('rosterModal').classList.add('open');
+      document.getElementById('rosterName').focus();
+    }
+
+    // Inquiries Render
+    function renderInquiries() {
+      const container = document.getElementById('inquiryList');
+      const q = searchQuery.trim().toLowerCase();
+
+      let items = state.inquiries.filter(post => {
+        if (!q) return true;
+        return post.title.toLowerCase().includes(q) || post.content.toLowerCase().includes(q);
+      });
+
+      if (currentSort === 'likes') {
+        items = [...items].sort((a, b) => b.likes - a.likes);
+      } else if (currentSort === 'comments') {
+        items = [...items].sort((a, b) => (b.comments?.length || 0) - (a.comments?.length || 0));
+      }
+
+      if (!items.length) {
+        container.innerHTML = `<div class="empty-state">표시할 문의 게시글이 없습니다.</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map(post => {
+        const comments = post.comments || [];
+        const isOpen = openCommentPosts.has(post.id);
+        const commentsHtml = comments.length
+          ? comments.map(c => `
+              <div class="comment-item">
+                <div class="comment-meta">
+                  <strong>${escapeHtml(c.author || '방문자')}</strong>
+                  <span>${escapeHtml(c.createdAt || '')}</span>
+                </div>
+                <div>${escapeHtml(c.text)}</div>
+              </div>
+            `).join('')
+          : `<div style="font-size:0.82rem; color:var(--text-muted); margin-bottom:6px;">아직 댓글이 없습니다.</div>`;
+
+        return `
+          <article class="post-card" data-post-id="${post.id}">
+            <div class="post-header">
+              <h3 class="post-title">${escapeHtml(post.title)}</h3>
+              <span class="post-date mono">${escapeHtml(post.createdAt)}</span>
+            </div>
+            <div class="post-body">${escapeHtml(post.content)}</div>
+            <div class="post-footer">
+              <div class="react-group">
+                <button type="button" class="react-btn ${post.userVote === 'like' ? 'active-like' : ''}" onclick="votePost('${post.id}', 'like')">
+                  👍 좋아요 <span class="mono">${post.likes}</span>
+                </button>
+                <button type="button" class="react-btn ${post.userVote === 'dislike' ? 'active-dislike' : ''}" onclick="votePost('${post.id}', 'dislike')">
+                  👎 싫어요 <span class="mono">${post.dislikes}</span>
+                </button>
+                <button type="button" class="react-btn" onclick="toggleComments('${post.id}')">
+                  💬 댓글 <span class="mono">${comments.length}</span>
+                </button>
+              </div>
+              ${state.isAdmin ? `
+                <button type="button" class="btn btn-danger btn-sm" onclick="deletePost('${post.id}')">삭제</button>
+              ` : ''}
+            </div>
+
+            <div class="comments-box ${isOpen ? 'open' : ''}" id="comments-${post.id}">
+              ${commentsHtml}
+              <form class="comment-form" onsubmit="addComment(event, '${post.id}')">
+                <input type="text" placeholder="댓글을 입력하세요" required />
+                <button type="submit" class="btn btn-primary btn-sm">등록</button>
+              </form>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    window.votePost = function(postId, type) {
+      const post = state.inquiries.find(p => p.id === postId);
+      if (!post) return;
+
+      if (post.userVote === type) {
+        if (type === 'like') post.likes = Math.max(0, post.likes - 1);
+        if (type === 'dislike') post.dislikes = Math.max(0, post.dislikes - 1);
+        post.userVote = null;
+      } else {
+        if (post.userVote === 'like') post.likes = Math.max(0, post.likes - 1);
+        if (post.userVote === 'dislike') post.dislikes = Math.max(0, post.dislikes - 1);
+        if (type === 'like') post.likes += 1;
+        if (type === 'dislike') post.dislikes += 1;
+        post.userVote = type;
+      }
+
+      saveState();
+      renderInquiries();
+    };
+
+    window.toggleComments = function(postId) {
+      if (openCommentPosts.has(postId)) {
+        openCommentPosts.delete(postId);
+      } else {
+        openCommentPosts.add(postId);
+      }
+      renderInquiries();
+    };
+
+    window.addComment = function(e, postId) {
+      e.preventDefault();
+      const input = e.target.querySelector('input');
+      const text = input.value.trim();
+      if (!text) return;
+      const post = state.inquiries.find(p => p.id === postId);
+      if (!post) return;
+
+      post.comments = post.comments || [];
+      post.comments.push({
+        id: 'c-' + Date.now(),
+        author: state.isAdmin ? '관리자' : '이용자',
+        text,
+        createdAt: '방금 전'
+      });
+      openCommentPosts.add(postId);
+      saveState();
+      renderInquiries();
+    };
+
+    window.deletePost = function(postId) {
+      if (!state.isAdmin) return;
+      state.inquiries = state.inquiries.filter(p => p.id !== postId);
+      saveState();
+      renderInquiries();
+    };
+
+    // Modals & Events
+    function openInquiryModal() {
+      document.getElementById('inquiryForm').reset();
+      document.getElementById('inquiryModal').classList.add('open');
+      document.getElementById('inqTitle').focus();
+    }
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const modalId = btn.getAttribute('data-close');
+        document.getElementById(modalId).classList.remove('open');
+      });
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', e => {
+        if (e.target === backdrop) backdrop.classList.remove('open');
+      });
+    });
+
+    document.getElementById('openInquiryBtn').addEventListener('click', openInquiryModal);
+    document.getElementById('heroInquiryBtn').addEventListener('click', openInquiryModal);
+    document.getElementById('boardInquiryBtn').addEventListener('click', openInquiryModal);
+
+    document.getElementById('inquiryForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('inqTitle').value.trim();
+      const content = document.getElementById('inqContent').value.trim();
+      if (!title || !content) return;
+
+      const today = new Date().toISOString().slice(0, 10);
+      state.inquiries.unshift({
+        id: 'post-' + Date.now(),
+        title,
+        content,
+        createdAt: today,
+        likes: 0,
+        dislikes: 0,
+        userVote: null,
+        comments: []
+      });
+      saveState();
+      renderInquiries();
+      document.getElementById('inquiryModal').classList.remove('open');
+      document.getElementById('inquiry-section').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // Roster Modal triggers
+    document.getElementById('addAdminRosterBtn').addEventListener('click', () => openRosterModal('admin'));
+    document.getElementById('inlineAddAdminBtn').addEventListener('click', () => openRosterModal('admin'));
+    document.getElementById('barAddAdminBtn').addEventListener('click', () => openRosterModal('admin'));
+
+    document.getElementById('addAcademyRosterBtn').addEventListener('click', () => openRosterModal('academy'));
+    document.getElementById('inlineAddAcademyBtn').addEventListener('click', () => openRosterModal('academy'));
+    document.getElementById('barAddAcademyBtn').addEventListener('click', () => openRosterModal('academy'));
+
+    document.getElementById('rosterForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const category = document.getElementById('rosterCategory').value;
+      const name = document.getElementById('rosterName').value.trim();
+      const role = document.getElementById('rosterRole').value.trim();
+      const rank = document.getElementById('rosterRank').value.trim();
+      const duty = document.getElementById('rosterDuty').value.trim();
+      if (!name || !role) return;
+
+      state.rosters[category].push({
+        id: category + '-' + Date.now(),
+        name,
+        role,
+        rank,
+        duty
+      });
+      saveState();
+      renderRosters();
+      document.getElementById('rosterModal').classList.remove('open');
+    });
+
+    // Org tree clicks
+    document.getElementById('orgTreeContainer').addEventListener('click', e => {
+      const posBtn = e.target.closest('[data-pos-unit]');
+      if (posBtn) {
+        e.stopPropagation();
+        openPositionsModal(posBtn.getAttribute('data-pos-unit'));
+        return;
+      }
+      const card = e.target.closest('.node-card');
+      if (card) {
+        state.selectedUnitId = card.getAttribute('data-unit-id');
+        saveState();
+        renderOrgTree();
+      }
+    });
+
+    document.getElementById('orgDetailPanel').addEventListener('click', e => {
+      const posBtn = e.target.closest('[data-pos-unit]');
+      if (posBtn) {
+        openPositionsModal(posBtn.getAttribute('data-pos-unit'));
+      }
+    });
+
+    // Admin mode toggle & 1-hour random PIN verification
+    document.getElementById('toggleAdminBtn').addEventListener('click', () => {
+      if (state.isAdmin) {
+        state.isAdmin = false;
+        saveState();
+        applyAdminModeUI();
+        renderOrgDetail();
+        renderRosters();
+        renderInquiries();
+      } else {
+        checkPinExpiration();
+        document.getElementById('adminPinInput').value = '';
+        document.getElementById('adminPinModal').classList.add('open');
+        document.getElementById('adminPinInput').focus();
+      }
+    });
+
+    document.getElementById('adminPinForm').addEventListener('submit', e => {
+      e.preventDefault();
+      checkPinExpiration();
+      const inputPin = document.getElementById('adminPinInput').value.trim();
+      if (inputPin !== state.pinSecurity.pin) {
+        alert('현재 유효한 6자리 PIN이 아닙니다. 지정된 채널에 보고된 최신 PIN을 확인하세요.');
+        return;
+      }
+      state.isAdmin = true;
+      saveState();
+      applyAdminModeUI();
+      renderOrgDetail();
+      renderRosters();
+      renderInquiries();
+      document.getElementById('adminPinModal').classList.remove('open');
+    });
+
+    // Webhook & PIN settings modal
+    function openWebhookModal() {
+      if (!state.isAdmin) return;
+      checkPinExpiration();
+      syncPinModalPreview();
+      document.getElementById('webhookModal').classList.add('open');
+    }
+
+    document.getElementById('openWebhookSettingsBtn').addEventListener('click', openWebhookModal);
+
+    document.getElementById('rotatePinNowBtn').addEventListener('click', () => {
+      if (!state.isAdmin) return;
+      rotatePin('수동 즉시 갱신', true);
+    });
+
+    document.getElementById('sendPinWebhookNowBtn').addEventListener('click', () => {
+      if (!state.isAdmin) return;
+      sendPinWebhookReport('수동 보고');
+    });
+
+    // Inline text edit in admin mode
+    document.addEventListener('click', e => {
+      if (!state.isAdmin) return;
+      const target = e.target.closest('[data-editable="true"]');
+      if (!target) return;
+      const key = target.getAttribute('data-edit-key');
+      if (!key) return;
+
+      const currentPlain = target.innerText.trim();
+      const nextVal = prompt('수정할 문구를 입력하세요:', currentPlain);
+      if (nextVal !== null && nextVal.trim() !== '') {
+        if (key === 'heroTitle') {
+          state.texts[key] = nextVal.trim();
+        } else {
+          state.texts[key] = escapeHtml(nextVal.trim());
+        }
+        saveState();
+        applyEditableTexts();
+      }
+    });
+
+    document.getElementById('resetAllDataBtn').addEventListener('click', () => {
+      if (!confirm('모든 저장 데이터(조직도 보직, 명단, 문의글, 수정 문구)를 기본값으로 되돌릴까요?')) return;
+      const keepWebhook = state.pinSecurity?.webhookUrl || '';
+      const keepAuto = state.pinSecurity?.autoReport !== false;
+      state = structuredClone(DEFAULT_STATE);
+      state.isAdmin = true;
+      state.pinSecurity.webhookUrl = keepWebhook;
+      state.pinSecurity.autoReport = keepAuto;
+      saveState();
+      applyEditableTexts();
+      applyAdminModeUI();
+      syncPinModalPreview();
+      renderOrgTree();
+      renderRosters();
+      renderInquiries();
+    });
+
+    // Board filters & search
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentSort = btn.getAttribute('data-sort');
+        renderInquiries();
+      });
+    });
+
+    document.getElementById('inquirySearch').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderInquiries();
+    });
+
+    // Mobile menu
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('mobileDrawer').classList.toggle('open');
+    });
+
+    document.querySelectorAll('#mobileDrawer a').forEach(link => {
+      link.addEventListener('click', () => {
+        document.getElementById('mobileDrawer').classList.remove('open');
+      });
+    });
+
+    // Initial render & 1-second timer for 1-hour PIN rotation
+    applyEditableTexts();
+    applyAdminModeUI();
+    updateStats();
+    renderOrgTree();
+    renderRosters();
+    renderInquiries();
+    checkPinExpiration();
+    sendPinWebhookReport('즉시 발송');
+    setInterval(checkPinExpiration, 1000);
+  </script>
+</body>
+</html>
